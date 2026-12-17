@@ -18,7 +18,7 @@ function create() {
     webPreferences: { contextIsolation: true, sandbox: true, backgroundThrottling: false }
   });
   win.once('ready-to-show', () => { win.maximize(); win.show(); });
-  win.loadURL('app://tecla/index.html');
+  win.loadURL('app://tecla/index.html?v=' + app.getVersion());
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (!url || url === 'about:blank') return { action: 'allow', overrideBrowserWindowOptions: { autoHideMenuBar: true, backgroundColor: '#000000', title: 'Projeção' } };
     if (/^https?:/.test(url)) shell.openExternal(url);

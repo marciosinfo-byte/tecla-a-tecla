@@ -1,7 +1,7 @@
 {
   "name": "tecla-a-tecla",
   "productName": "Tecla a Tecla",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Teclado, cifras, pads, mesa de som e palco ao vivo",
   "main": "main.js",
   "author": "Marcio",
