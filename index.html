@@ -118,6 +118,7 @@ label.ck input{width:22px;height:22px;accent-color:var(--red)}
     </div>
   </div>
   <div class="stats" id="stats"></div>
+  <div class="card treino" id="treino" style="margin-top:18px"></div>
   <div class="card" id="goals" style="margin-top:18px"></div>
   <h2 class="h2">Explorar</h2>
   <div class="tiles" id="tiles"></div>
@@ -255,6 +256,7 @@ th{color:var(--mut);font-weight:600}
 
 <section id="acordes" class="pg hid"><div class="wrap">
   <h1>Acordes</h1>
+  <div class="card qa" id="qaBox"><div><small class="chd">QUE ACORDE É ESSE? Toque no KB-330 ou no teclado da tela</small><div class="qa-n" id="qaN">–</div><div class="chd" id="qaD">Segure as notas juntas para eu reconhecer.</div></div><button class="btn alt" id="qaGo">Ver no dicionário</button></div>
   <p class="lead">Dicionário de acordes e reconhecedor. Toque um acorde no seu teclado e o nome aparece na barra de baixo.</p>
   <div class="card ctl" style="margin-bottom:14px">
     <div><b>Buscar acorde</b><input type="text" id="acQ" placeholder="Digite um ou vários: F#m7  Bb/D  C9  G4" style="width:100%" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
@@ -337,10 +339,11 @@ th{color:var(--mut);font-weight:600}
       <div class="row"><input type="text" id="repName" placeholder="Nome (ex.: Culto de domingo)" style="flex:2;min-width:200px"><input type="date" id="repDate" style="flex:1;min-width:150px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;color:var(--ink)"></div>
       <div id="repItems"></div>
       <div class="row"><select id="repAdd" style="flex:1;min-width:200px"></select><button class="btn alt" id="repAddB">Adicionar música</button></div>
-      <div class="row"><button class="btn" id="repStart">▶ Começar o culto</button><button class="btn alt" id="repSave">Salvar</button><button class="btn alt" id="repDel">Excluir</button><span id="repMsg" style="color:var(--mut)"></span></div>
+      <div class="row"><button class="btn" id="repStart">▶ Começar o culto</button><button class="btn alt" id="repSave">Salvar</button><button class="btn alt" id="repShare">📲 Enviar para a equipe</button><button class="btn alt" id="repDel">Excluir</button><span id="repMsg" style="color:var(--mut)"></span></div>
     </div>
   </div>
   <div id="cfView" class="hid">
+    <div id="vidBox" class="hid"><div class="row"><b>Vídeo</b><span><button class="btn alt" id="vidChg" style="min-height:30px">Trocar link</button> <button class="btn alt" id="vidX" style="min-height:30px">Fechar</button></span></div><div id="vidFrame"></div></div>
     <div id="repBar" class="repbar hid"><span id="repInfo"></span><button class="btn alt" id="repPrev">‹ Anterior</button><button class="btn" id="repNext">Próxima ›</button></div>
     <div id="bandBar" class="repbar hid" style="flex-direction:column;align-items:stretch">
       <div class="row"><button class="btn" id="bdPlay">▶ Tocar com a banda</button><span style="font-weight:700">Andamento <b id="bdV">76</b></span><input type="range" id="bdBpm" min="50" max="160" step="1" style="flex:1;min-width:140px"></div>
@@ -358,6 +361,9 @@ th{color:var(--mut);font-weight:600}
       <button class="btn alt" id="cvBand">Banda</button>
       <a class="btn alt" id="cvYt" target="_blank" rel="noopener" style="text-decoration:none">▶ YouTube</a>
       <button class="btn alt" id="cvTut">🎓 Tutorial</button>
+      <button class="btn alt" id="cvVid">📺 Vídeo ao lado</button>
+      <button class="btn" id="cvStage">🎤 Modo palco</button>
+      <small id="padAutoMsg" style="color:var(--mut);align-self:center"></small>
       <button class="btn alt" id="cvProj">Projetar letra</button>
       <button class="btn alt" id="cvEdit">Editar</button>
     </div>
@@ -388,6 +394,7 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:34px}
     <div class="card ctl">
       <div><b>Tom</b><div class="pick" id="pdKey"></div></div>
       <div><b>Modo</b><div class="pick" id="pdMode"></div></div>
+      <label class="ck"><input type="checkbox" id="pdAuto"> Ao abrir uma cifra, colocar o pad no tom da música sozinho</label>
       <div><b>Timbre</b><div class="pick" id="pdTim"></div><small id="pdTimD" style="color:var(--mut)"></small></div>
       <div><b>Volume</b><input type="range" id="pdVol" min="0" max="1" step="0.01"></div>
       <div><b>Brilho</b><input type="range" id="pdBr" min="0" max="1" step="0.01"></div>
@@ -404,6 +411,37 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:34px}
 .tim.sel{border-color:var(--red);background:var(--red2)}
 .tim.lay{border-style:dashed;border-color:var(--ok)}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:16px}
+</style>
+<div id="stage" class="hid" role="dialog" aria-label="Modo palco">
+  <div class="stg-bar">
+    <b id="stgT"></b><span class="stg-k" id="stgK"></span>
+    <div class="stg-g"><button id="stgPrev" title="Música anterior">‹ Anterior</button><button id="stgNext" title="Próxima música">Próxima ›</button></div>
+    <div class="stg-g"><button id="stgFsD">A−</button><button id="stgFsU">A+</button></div>
+    <div class="stg-g"><button id="stgScr">▶ Rolar</button><button id="stgSpD" title="Mais devagar">−</button><span id="stgSp">3</span><button id="stgSpU" title="Mais rápido">+</button></div>
+    <button id="stgPad">Pad</button><button id="stgStop" class="red">Parar tudo</button><button id="stgX">Sair ✕</button>
+  </div>
+  <div class="stg-body" id="stgBody"><pre id="stgSheet"></pre></div>
+  <small class="stg-help">Espaço: rolar/parar · → ou Page Down: próxima música · ← ou Page Up: anterior · Esc: sair · toque num acorde para ouvir</small>
+</div>
+<style>
+#stage{position:fixed;inset:0;z-index:60;background:#05080f;display:flex;flex-direction:column}
+#stage.hid{display:none}
+.stg-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;background:#0d1422;border-bottom:1px solid #1e2a3f}
+.stg-bar b{font-size:18px;margin-right:4px}.stg-k{font:800 14px 'Roboto Mono',monospace;color:#7cc4ff;background:#06121e;border-radius:8px;padding:4px 8px}
+.stg-g{display:flex;gap:3px;align-items:center}.stg-g span{font:800 14px 'Roboto Mono',monospace;min-width:22px;text-align:center}
+#stage button{min-height:40px;padding:2px 12px;border-radius:10px;border:1px solid #2a3a55;background:#14203a;color:#e8f0fb;font-weight:800;font-size:14px}
+#stage button.on{background:#4b9bff;color:#04101e}#stage button.red{border-color:#ef4444}
+#stgX{margin-left:auto}
+.stg-body{flex:1;overflow:auto;padding:18px 4vw 40vh}
+#stgSheet{margin:0;font:500 var(--sfs,28px)/1.55 'Roboto Mono',monospace;white-space:pre-wrap;color:#f2f6fc}
+#stgSheet .c{color:#7cc4ff;font-weight:800;cursor:pointer}#stgSheet .lab{color:#f59e0b;font-weight:800}
+.stg-help{color:#5b6b85;padding:4px 12px 8px;font-size:12px}
+#cfView.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,42%);gap:14px;align-items:start}
+#cfView.split>*{grid-column:1}#cfView.split>#vidBox{grid-column:2;grid-row:1/span 20;position:sticky;top:64px}
+#vidBox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}
+#vidBox iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;display:block}
+#vidBox .row{display:flex;gap:6px;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px}
+@media(max-width:900px){#cfView.split{display:block}#cfView.split>#vidBox{position:sticky;top:0;z-index:5;margin-bottom:8px}}
 </style>
 <section id="tutoriais" class="pg hid"><div class="wrap" style="max-width:880px">
   <h1>Tutoriais de músicas</h1>
@@ -428,6 +466,14 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:34px}
     </div>
     <small class="chd" id="tuHint"></small>
   </div>
+  <div class="card" style="margin-top:12px"><b>Achou um bom vídeo? Guarde junto da cifra</b>
+    <p class="chd" style="margin:4px 0 8px">Cole o link do YouTube e escolha a cifra. Depois, na cifra, toque em <b>📺 Vídeo ao lado</b> para estudar com os dois na tela.</p>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><input type="url" id="tuVid" placeholder="https://youtube.com/watch?v=…" style="flex:2;min-width:220px"><select id="tuVidS" style="flex:1;min-width:180px"></select><button class="btn alt" id="tuVidB">Guardar</button></div>
+  </div>
+  <h2 class="h2">Estude por assunto</h2>
+  <p class="chd" style="margin-bottom:8px">Um resumo de cada assunto e um atalho para vídeo-aulas no YouTube. Mostrando o instrumento escolhido acima.</p>
+  <div class="pick" id="stF" style="margin-bottom:10px"></div>
+  <div class="estudos" id="estudos"></div>
   <div class="card" id="tuRecC" style="margin-top:12px"><b>Buscas recentes</b><div class="tlist" id="tuRec"></div></div>
   <div class="card" style="margin-top:12px"><b>Depois de achar a cifra</b>
     <p class="chd" style="margin-top:4px">Copie a cifra do site e cole em <b>Cifras → Nova cifra</b>. Aqui no app você transpõe o tom, vê os acordes no teclado e no violão, toca com a banda virtual e liga o pad no tom certo.</p>
@@ -444,17 +490,39 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:34px}
 .tins button.sel{border-color:#4b9bff;background:color-mix(in srgb,#4b9bff 18%,var(--card));box-shadow:0 0 0 3px color-mix(in srgb,#4b9bff 25%,transparent)}
 .tgo{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tgo .btn{flex:1;min-width:200px;min-height:46px}
 .tlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.estudos{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.est{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.est h3{margin:0;font-size:15px}.est p{margin:0;color:var(--mut);font-size:13px;line-height:1.45;flex:1}
+.est .tag{align-self:flex-start;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;background:color-mix(in srgb,#4b9bff 18%,transparent);color:#8ab8ff}
+.est .tag.i{background:color-mix(in srgb,#f59e0b 18%,transparent);color:#fbbf24}.est .tag.a{background:color-mix(in srgb,#ef4444 18%,transparent);color:#fca5a5}
+.est .btn{min-height:36px}
+.qa{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 14px;background:linear-gradient(135deg,color-mix(in srgb,#4b9bff 14%,var(--card)),var(--card))}
+.qa-n{font:800 46px/1.1 'Plus Jakarta Sans',sans-serif;color:#8ab8ff;margin:2px 0}
+.treino h3{margin:0 0 2px}.treino .tsteps{display:grid;gap:8px;margin-top:10px}
+.tstep{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;flex-wrap:wrap}
+.tstep.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.tstep .tn{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--line);flex:none}.tstep.ok .tn{background:var(--ok);color:#05140c}
+.tstep .tt{flex:1;min-width:180px}.tstep .tt b{display:block}.tstep .tt small{color:var(--mut)}
+.tstep .btn{min-height:34px;padding:2px 12px}
+.tchips{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.tchips button{min-height:28px;padding:1px 9px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:800;color:var(--ink)}
+.ttimer{font:800 20px 'Roboto Mono',monospace;color:#8ab8ff}
 .tlist button{min-height:32px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:700;color:var(--ink)}
 </style>
 <section id="mesa" class="pg hid studio"><div class="wrap">
   <div class="mxtop">
-    <div class="mxttl"><h1>Mesa de som</h1><span class="chd">Escolha o som na biblioteca, ele entra no canal marcado. Gire os botões arrastando para cima ou para baixo; dois cliques voltam ao padrão.</span></div>
+    <div class="mxttl"><h1>Mesa de som</h1><span class="chd">Escolha o som na biblioteca, ele entra no canal marcado. Arraste as barrinhas para ajustar; dois cliques numa barrinha voltam ao padrão.</span></div>
     <div class="mxbar">
       <label>Sons prontos<select id="mxPre"></select></label>
       <button class="tg" id="mxSave">Salvar</button><button class="tg" id="mxDel">Apagar</button>
       <label>Força do toque<select id="mxVel"><option value="suave">Leve</option><option value="normal">Normal</option><option value="firme">Firme</option><option value="fixa">Sem variação</option></select></label>
       <button class="tg add" id="mxAdd">+ Canal de som</button>
+      <button class="tg" id="ksB">⌨ Atalhos no KB-330</button>
     </div>
+  </div>
+  <div class="kspan hid" id="ksPan">
+    <label class="ck"><input type="checkbox" id="ksOn"> <b>Usar as 6 teclas mais graves do teclado USB como atalhos</b> (elas param de tocar som)</label>
+    <p class="chd">Aperte a tecla e o app faz a ação. Bom para trocar de som no meio da música sem tirar a mão do teclado.</p>
+    <div class="ksgrid" id="ksGrid"></div>
   </div>
   <div class="sndwarn hid" id="mxWarn"></div>
   <div class="mxwrap">
@@ -508,6 +576,10 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:34px}
 .sndwarn button{min-height:32px;padding:2px 12px;border-radius:9px;background:#ef4444;color:#fff;font-weight:800;border:0}
 #mesa.studio{--pn:#1d2026;--pn2:#262a31;--edge:#363b45;--edge2:#0f1115;--lcdb:#06121e;--lcdt:#7cc4ff;--mut2:#8b93a3}
 #mesa .wrap{max-width:none;padding:0 14px}
+.kspan{background:linear-gradient(180deg,var(--pn2),var(--pn));border:1px solid var(--edge);border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;flex-direction:column;gap:6px}
+.kspan.hid{display:none}.ksgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
+.ksgrid label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}.ksgrid label:first-child{grid-column:1/-1;max-width:520px}.ksgrid label span{min-width:64px;font-family:'Roboto Mono',monospace;color:var(--lcdt)}
+.ksgrid select{flex:1}
 .mxtop{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:flex-end;justify-content:space-between;margin:4px 0 10px}
 .mxttl h1{margin:0;font-size:26px!important}.mxttl .chd{display:block;max-width:620px}
 .mxbar{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;background:linear-gradient(180deg,var(--pn2),var(--pn));border:1px solid var(--edge);border-radius:12px;padding:6px 8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
@@ -556,12 +628,12 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:34px}
 .ch .cbtn{min-height:38px;border-radius:9px;font-weight:800;background:linear-gradient(180deg,#30353e,#22262c);border:1px solid var(--edge);border-left:4px solid var(--c);color:#e8edf5}
 .ch .cbtn.on{background:var(--c);color:#06101e}
 .ch .cbtn.stop{border-left-color:#ef4444}
-.knobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px 2px;justify-items:center}
-.knob{display:flex;flex-direction:column;align-items:center;gap:1px;width:56px;position:relative;cursor:ns-resize;user-select:none}
-.knob svg{width:38px;height:38px;touch-action:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
-.knob b{font-size:10px;font-weight:800;color:var(--mut2);text-transform:uppercase;letter-spacing:.04em;text-align:center;line-height:1.1}
-.knob .kv{font:700 10px 'Roboto Mono',monospace;color:var(--lcdt);min-height:13px;white-space:nowrap}
-.knob .kin{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.knobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px 12px}
+.knob{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;gap:0 6px;width:100%;position:relative}
+.knob svg{display:none}
+.knob b{grid-column:1;grid-row:1;font-size:11px;font-weight:800;color:var(--mut2);text-transform:uppercase;letter-spacing:.03em;line-height:1.1}
+.knob .kv{grid-column:2;grid-row:1;font:700 11px 'Roboto Mono',monospace;color:var(--lcdt);white-space:nowrap;text-align:right;overflow:hidden;text-overflow:ellipsis}
+.knob .kin{grid-column:1/-1;grid-row:2;width:100%;height:24px;margin:0;accent-color:var(--c,#7cc4ff);cursor:pointer}
 .knob:focus-within svg{filter:drop-shadow(0 0 4px var(--c,#7cc4ff))}
 .ch .reg{font-size:11px;color:var(--mut2)}
 .ch .adj{min-height:28px;border-radius:7px;border:1px dashed var(--edge);background:none;font-weight:800;font-size:11px;color:#cfd6e2}
@@ -1555,7 +1627,7 @@ function padMidi(ns){if(!midiOut)return;try{outNotes.forEach(n=>{midiOut.send([0
 function padMidiVol(){if(!midiOut)return;try{const v=Math.round(Math.min(1,S.pad.vol)*110);midiOut.send([0xB1,7,v]);midiOut.send([0xB1,11,v?127:0])}catch(e){}}
 function padVolSet(v){S.pad.vol=v;if(pad.bus)pad.bus.master.gain.setTargetAtTime(v*1.4,ac().currentTime,.1);if(S.snd.padOut)padMidiVol();['pdVol','pdVolQ'].forEach(i=>{const e=$(i);if(e&&+e.value!==v)e.value=v});save()}
 function padRefresh(){if(!pad.on)return;padFade(pad.voice);const ns=padNotes();if(S.snd.padOut&&midiOut){pad.voice=null;padMidi(ns)}else{padMidi(null);pad.voice=padVoice(ns)}padUI()}
-function padOn(on){pad.on=on;if(on){ac();pad.voice=null;padRefresh()}else{padFade(pad.voice,4);pad.voice=null;padMidi(null)}padUI()}
+function padOn(on){pad.on=on;if(on){ac();pad.voice=null;padRefresh()}else{padFade(pad.voice,4);pad.voice=null;padMidi(null)}padUI();try{if(STG.on)stageLoad()}catch(e){}}
 function padChord(c){ // chamado pela cifra ou pelo teclado
   if(!c)return;
   if(S.pad.mode==='cifra'){pad.ch=c;pad.fromPlay=false;padRefresh()}
@@ -1593,6 +1665,7 @@ function showNotes(ns){mark(ns,'show');const vis=ns.filter(m=>keyEl[m]);if(vis.l
 const down=new Set();let recent=[];
 const VO={};
 function noteOn(m,src,vel=.8){
+  if(src==='midi'&&S.ks&&S.ks.on&&m>=KS_BASE&&m<KS_BASE+6){ksRun(m-KS_BASE);return}
   if(RLEARN&&(cur.view==='mesa'||cur.view==='rack')){const s=R().slots[RLEARN.i];if(s){s[RLEARN.w]=m;if(s.lo>s.hi){const x=s.lo;s.lo=s.hi;s.hi=x}save()}RLEARN=null;cur.view==='mesa'?renderMesa():renderRack()}
   if(cur.view==='bateria'&&S.drum&&S.drum.kb&&src!=='mic'){const k=midiDrum(m);drum(k,0,vel);padHit(k);recEv(2,k,vel);return}
   recEv(1,m,vel);mesaLed();
@@ -1608,7 +1681,7 @@ let lastDet=null;
 function nowUpdate(){
   const held=[...down];let name=detect(held);
   if(!name&&held.length<=1)name=held.length?nm(held[0]):null;
-  $('nowCh').textContent=name||'–';
+  $('nowCh').textContent=name||'–';try{if(cur.view==='acordes')qaUpd(held,name)}catch(e){}
   const ch=held.length>=3?detect(held):null;
   if(ch&&ch!==lastDet){lastDet=ch;const c=parseChord(ch);if(c){if(S.pad.follow&&pad.on){pad.ch=c;pad.fromPlay=true;padRefresh()}cifraFollow(c)}}
   if(!held.length)lastDet=null;
@@ -1797,7 +1870,7 @@ async function listen(){
   }
   mark([],'show');cur.idx=keep;cur.playing=false;$('listenBtn').textContent='Ouvir';drawLesson();setHint();
 }
-function finish(){
+function finish(){try{trMark('les')}catch(e){}
   const acc=RY.done?RY.score:(cur.ok/(cur.ok+cur.bad)||0),st=acc>=.95?3:acc>=.8?2:1;
   if(!cur.les.practice){S.stars[cur.les.id]=Math.max(S.stars[cur.les.id]||0,st)}weekInc('les');practiced();save();confetti(st);
   $('mT').textContent=st===3?'Perfeito!':st===2?'Muito bem!':'Concluído!';
@@ -2012,6 +2085,8 @@ const cfPane=p=>{['cfList','cfEdit','cfView','repEdit'].forEach(x=>$(x).classLis
 function openSong(id){song=S.songs.find(s=>s.id===id)||BASE.find(s=>s.id===id);if(!song)return;tr=song.tr||0;cvPos=-1;renderSheet();cfPane('cfView');$('cvEdit').classList.toggle('hid',!S.songs.includes(song));scrollTo(0,0)}
 function renderSheet(){
   $('cvTitle').textContent=song.title||'Sem nome';const k=songKey(song.text);
+  if(k&&S.pad.autoKey!==false){const nk=(k.root+tr)%12;if(S.pad.key!==nk||(S.pad.mode!=='fixo'&&S.pad.mode!=='cifra')){S.pad.key=nk;if(S.pad.mode!=='cifra')S.pad.mode='fixo';pad.ch=null;pad.fromPlay=false;save();if(pad.on)padRefresh();padUI();if($('pdMode'))[...$('pdMode').children].forEach(b=>b.classList.toggle('sel',b.dataset.v===S.pad.mode));$('padAutoMsg')&&($('padAutoMsg').textContent='Pad em '+CIF[nk]+' (tom da música), modo Tom fixo')}}
+  S.lastSong=song.id;
   if(k){const minor=k.iv.includes(3)&&!k.iv.includes(4);const r=(k.root+tr)%12;useFlat=minor?[2,7,0,5,10].includes(r):[5,10,3,8,1].includes(r)}
   $('trK').textContent=k?trTok(CIF[k.root]+(k.iv.includes(3)&&!k.iv.includes(4)?'m':''),tr):'Tom';
   const out=song.text.replace(/\r/g,'').split('\n').map(line=>{
@@ -2031,6 +2106,7 @@ function renderSheet(){
   renderShapes();
   const yt=$('cvYt');if(song.yt){yt.href=song.yt;yt.textContent='▶ Ouvir no YouTube'}else{yt.href='https://www.youtube.com/results?search_query='+encodeURIComponent(song.title||'');yt.textContent='▶ Procurar no YouTube'}
   if(PJ.on)projLoad();
+  try{if(STG.on)stageLoad();if(!$('vidBox').classList.contains('hid')){if(!vidShow())vidHide()}}catch(e){}
 }
 function cvSelect(i,sound_=true){
   if(!cvList.length)return;i=Math.max(0,Math.min(cvList.length-1,i));cvList.forEach(c=>c.classList.remove('act'));cvPos=i;const el=cvList[i];el.classList.add('act');
@@ -2286,7 +2362,7 @@ function gmNew(){
 $('gmPlay').onclick=()=>{ac();if(!GM.q||GM.lock)gmNew();GM.q.p()};
 $('gmOpts').onclick=e=>{const b=e.target.closest('.gopt');if(!b||!GM.q||GM.lock)return;GM.lock=true;
   const ok=b.textContent===GM.q.a;b.classList.add(ok?'right':'wrong');
-  if(ok){weekInc('ear');GM.streak++;if(GM.streak>S.game.best){S.game.best=GM.streak;save()}$('gmFb').textContent=['Acertou!','Isso aí!','Ouvido afiado!','Mandou bem!'][GM.streak%4]+(GM.q.name?' ('+GM.q.name+')':'');$('gmFb').className='fb ok';if(GM.streak%5===0)confetti(2)}
+  if(ok){weekInc('ear');try{trEar()}catch(e){}GM.streak++;if(GM.streak>S.game.best){S.game.best=GM.streak;save()}$('gmFb').textContent=['Acertou!','Isso aí!','Ouvido afiado!','Mandou bem!'][GM.streak%4]+(GM.q.name?' ('+GM.q.name+')':'');$('gmFb').className='fb ok';if(GM.streak%5===0)confetti(2)}
   else{GM.streak=0;[...$('gmOpts').children].forEach(x=>{if(x.textContent===GM.q.a)x.classList.add('right')});$('gmFb').textContent='Era '+GM.q.a+(GM.q.name&&(GM.mode==='acorde'||GM.mode==='prog')?' ('+GM.q.name+')':'')+'. Vamos de novo!';$('gmFb').className='fb bad'}
   $('gmStreak').textContent=GM.streak;$('gmBest').textContent=S.game.best;
   setTimeout(()=>{gmNew();GM.q.p()},GM.mode==='prog'?2600:1500);
@@ -2415,7 +2491,9 @@ $('acSync').onclick=async()=>{acMsg('Sincronizando…');try{await cloudPull();ac
 function mergeProg(a,b){ // a=local, b=nuvem
   const o={...a,...b};o.stars={...(a.stars||{})};Object.entries(b.stars||{}).forEach(([k,v])=>o.stars[k]=Math.max(o.stars[k]||0,v));
   o.days=[...new Set([...(a.days||[]),...(b.days||[])])].sort();o.game={best:Math.max((a.game||{}).best||0,(b.game||{}).best||0)};
-  o.profile=b.profile||a.profile;return o;
+  o.profile=b.profile||a.profile;
+  if(a.rack||b.rack){const R1=a.rack||{},R2=b.rack||{};o.rack={...R1,...R2};const pr=[...(R2.presets||[])];(R1.presets||[]).forEach(x=>{if(!pr.some(y=>y.n===x.n))pr.push(x)});o.rack.presets=pr}
+  return o;
 }
 const delKey='teclaATecla.cifrasDel';
 const getDel=()=>{try{return JSON.parse(localStorage.getItem(delKey))||[]}catch(e){return[]}};
@@ -2640,6 +2718,7 @@ function knobsInit(root){root.querySelectorAll('input.kin').forEach(inp=>{drawKn
   svg.addEventListener('pointermove',e=>{if(id!==e.pointerId)return;const rg=+inp.max-+inp.min,nv=Math.min(+inp.max,Math.max(+inp.min,v0+(y0-e.clientY)/(e.shiftKey?600:150)*rg));if(+inp.value!==nv){inp.value=nv;inp.dispatchEvent(new Event('input',{bubbles:true}))}});
   const end=e=>{if(id===e.pointerId){id=null}};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
   svg.addEventListener('dblclick',()=>{inp.value=inp.dataset.def;inp.dispatchEvent(new Event('input',{bubbles:true}))});
+  inp.addEventListener('dblclick',()=>{inp.value=inp.dataset.def;inp.dispatchEvent(new Event('input',{bubbles:true}))});
   svg.addEventListener('wheel',e=>{e.preventDefault();inp.value=+inp.value+(e.deltaY<0?1:-1)*(+inp.step||.01)*((+inp.max-+inp.min)>4?1:3);inp.dispatchEvent(new Event('input',{bubbles:true}))},{passive:false})})}
 document.addEventListener('input',e=>{const x=e.target;if(x.classList&&x.classList.contains('kin')){drawKnob(x);knobFmt(x)}},true);
 /* medidores de nível */
@@ -2732,6 +2811,7 @@ function renderTut(){[...$('tuIns').children].forEach(b=>b.classList.toggle('sel
   pickRow($('tuLvl'),TU_LVL,TU.lvl,v=>{TU.lvl=v;tuSave();renderTut()});
   const I=TU_INS[TU.ins];$('tuYt').textContent='▶ Ver vídeo-aulas de '+I.n+' no YouTube';$('tuCf').textContent=TU.ins==='bateria'?'Ver a partitura / levada':'Ver a cifra de '+I.n;
   $('tuHint').textContent='Abre numa nova aba. '+(TU.ins==='bateria'?'Para bateria, os vídeos mostram a levada; use a aba Bateria do app para treinar no mesmo andamento.':TU.ins==='violao'?'Na aba Violão do app você vê os acordes no braço e treina a batida.':'Na aba Acordes do app você vê como montar cada acorde no teclado.');
+  renderEst();tuVidOpts();
   const rec=TU.rec||[];$('tuRecC').classList.toggle('hid',!rec.length);$('tuRec').innerHTML=rec.map(q=>`<button data-q="${esc(q)}">${esc(q)}</button>`).join('')}
 $('tuIns').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;TU.ins=b.dataset.v;tuSave();renderTut()};
 $('tuYt').onclick=()=>tuGo('yt');$('tuFind').onclick=()=>tuGo('find');$('tuCf').onclick=()=>tuGo('cf');$('tuMore').onclick=()=>tuGo('web');
@@ -2739,6 +2819,154 @@ $('tuQ').onkeydown=e=>{if(e.key==='Enter')tuGo('yt')};$('tuClr').onclick=()=>{$(
 $('tuRec').onclick=e=>{const b=e.target.closest('button[data-q]');if(!b)return;$('tuQ').value=b.dataset.q;$('tuQ').focus()};
 $('tuNew').onclick=()=>{tab('cifras');try{$('cfNew').click()}catch(e){}};
 $('cvTut').onclick=()=>{const t=$('cvTitle').textContent||'';tab('tutoriais');$('tuQ').value=t==='Sem nome'?'':t;$('tuQ').focus()};
+/* ===== 0. utilidades ===== */
+function stopAll(){if(pad.on)padOn(false);midiPanic(false);if(DR.on)drStop();try{Object.keys(VO).forEach(m=>{VO[m]&&VO[m].stop();delete VO[m]})}catch(e){}}
+function presetApply(v){const rk=R();let p=v[0]==='b'?RPRE[+v.slice(1)]&&RPRE[+v.slice(1)][1]:rk.presets[+v.slice(1)];if(!p)return null;p=JSON.parse(JSON.stringify(p));
+  rk.slots=p.slots.map(s=>slotDef(s.inst,s));if(p.fx)rk.fx={...rk.fx,...p.fx};if(p.vel)rk.vel=p.vel;if(RB)RB.slots=[];mxOpen={};rackFx();syncSnd();save();
+  Promise.all(rk.slots.map(s=>loadInst(s.inst))).catch(()=>{});if(cur.view==='mesa')renderMesa();return v[0]==='b'?RPRE[+v.slice(1)][0]:p.n}
+const ytId=u=>{const m=String(u||'').match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);return m?m[1]:null};
+const songYt=sg=>sg&&(sg.yt||(S.ytMap||{})[sg.id])||'';
+function songYtSet(sg,u){if(S.songs.includes(sg)){sg.yt=u}else{S.ytMap=S.ytMap||{};S.ytMap[sg.id]=u}save()}
+function songChords(sg,max=8){const out=[];sg.text.replace(/\r/g,'').split('\n').forEach(line=>{const cl=isChordLine(line);const toks=cl&&cl!=='label'?line.split(/\s+/):(line.match(/\[([^\]\s]+)\]/g)||[]).map(x=>x.slice(1,-1));
+  toks.forEach(t=>{const core=t.replace(/[()]/g,'');if(core&&parseChord(core)){const n=trTok(core,sg.tr||0);if(!out.includes(n))out.push(n)}})});return out.slice(0,max)}
+function playChordName(n){const c=parseChord(n);if(!c)return;const v=[lhNote(c),...rhNotes(c)];showNotes(v);strum(v,1.3);$('nowCh').textContent=n}
+
+/* ===== 2. modo palco ===== */
+const STG={on:false,fs:+(localStorage.getItem('teclaATecla.stgfs')||30),sp:3,scr:false,last:0};
+function stageLoad(){if(!song)return;$('stgT').textContent=song.title||'';$('stgK').textContent='Tom '+$('trK').textContent;$('stgSheet').innerHTML=$('sheet').innerHTML;
+  $('stgSheet').style.setProperty('--sfs',STG.fs+'px');$('stgSp').textContent=STG.sp;$('stgPrev').parentElement.style.display=REP.on?'':'none';
+  $('stgPad').textContent=pad.on?'Pad: ligado ('+CIF[S.pad.key]+')':'Pad: ligar em '+CIF[S.pad.key];$('stgPad').classList.toggle('on',pad.on);$('stgBody').scrollTop=0}
+function stageOpen(){STG.on=true;$('stage').classList.remove('hid');stageLoad();try{$('stage').requestFullscreen&&$('stage').requestFullscreen().catch(()=>{})}catch(e){}}
+function stageClose(){STG.on=false;STG.scr=false;$('stgScr').textContent='▶ Rolar';$('stage').classList.add('hid');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
+function stageScroll(t){if(!STG.scr||!STG.on)return;const dt=STG.last?Math.min(.1,(t-STG.last)/1000):0;STG.last=t;$('stgBody').scrollTop+=STG.sp*14*dt;requestAnimationFrame(stageScroll)}
+function stageToggleScroll(){STG.scr=!STG.scr;$('stgScr').textContent=STG.scr?'⏸ Parar':'▶ Rolar';$('stgScr').classList.toggle('on',STG.scr);if(STG.scr){STG.last=0;requestAnimationFrame(stageScroll)}}
+function stageMove(d){if(REP.on){repGo(REP.i+d)}else{const b=$('stgBody');b.scrollTop+=d*b.clientHeight*.8}}
+$('cvStage').onclick=stageOpen;$('stgX').onclick=stageClose;$('stgScr').onclick=stageToggleScroll;
+$('stgSpD').onclick=()=>{STG.sp=Math.max(1,STG.sp-1);$('stgSp').textContent=STG.sp};$('stgSpU').onclick=()=>{STG.sp=Math.min(12,STG.sp+1);$('stgSp').textContent=STG.sp};
+$('stgFsD').onclick=()=>{STG.fs=Math.max(16,STG.fs-2);try{localStorage.setItem('teclaATecla.stgfs',STG.fs)}catch(e){}stageLoad()};$('stgFsU').onclick=()=>{STG.fs=Math.min(60,STG.fs+2);try{localStorage.setItem('teclaATecla.stgfs',STG.fs)}catch(e){}stageLoad()};
+$('stgPrev').onclick=()=>stageMove(-1);$('stgNext').onclick=()=>stageMove(1);
+$('stgPad').onclick=()=>{padOn(!pad.on);stageLoad()};$('stgStop').onclick=()=>{stopAll();stageLoad();toast('Tudo parado')};
+$('stgSheet').onclick=e=>{const c=e.target.closest('.c');if(!c)return;const pc=parseChord(c.dataset.c);if(pc){playChordName(c.dataset.c);padChord(pc)}};
+document.addEventListener('keydown',e=>{if(!STG.on)return;const k=e.key;
+  if(k===' '){e.preventDefault();stageToggleScroll()}else if(k==='ArrowRight'||k==='PageDown'){e.preventDefault();stageMove(1)}else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();stageMove(-1)}
+  else if(k==='Escape'&&!document.fullscreenElement)stageClose()});
+
+/* ===== 8. vídeo ao lado da cifra ===== */
+function vidShow(){const id=ytId(songYt(song));if(!id){vidHide();return false}
+  $('vidFrame').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0" title="Vídeo da música" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  $('vidBox').classList.remove('hid');$('cfView').classList.add('split');return true}
+function vidHide(){$('vidFrame').innerHTML='';$('vidBox').classList.add('hid');$('cfView').classList.remove('split')}
+function vidAsk(){const u=prompt('Cole o link do vídeo do YouTube para esta música (tutorial ou a música tocando):',songYt(song)||'');if(u==null)return;if(!ytId(u)){toast('Esse link não parece ser do YouTube');return}songYtSet(song,u.trim());renderSheet();vidShow()}
+$('cvVid').onclick=()=>{if(!$('vidBox').classList.contains('hid')){vidHide();return}if(!vidShow())vidAsk()};
+$('vidX').onclick=vidHide;$('vidChg').onclick=vidAsk;
+
+/* ===== 3. atalhos no teclado USB ===== */
+function KSD(){S.ks=S.ks||{};const k=S.ks;if(!Array.isArray(k.map))k.map=['b1','b3','b4','b0','pad','stop'];if(!k.base)k.base=36;return k}
+let KS_BASE=36;
+function ksOpts(sel){const rk=R(),o=[['','(nada)'],['pad','Ligar/desligar o pad'],['drum','Tocar/parar a bateria'],['stop','Parar tudo'],['next','Próxima música do repertório']];
+  return o.map(([v,n])=>`<option value="${v}" ${v===sel?'selected':''}>${n}</option>`).join('')+'<optgroup label="Sons prontos">'+RPRE.map((p,i)=>`<option value="b${i}" ${'b'+i===sel?'selected':''}>${esc(p[0])}</option>`).join('')+'</optgroup>'+(rk.presets.length?'<optgroup label="Meus sons">'+rk.presets.map((p,i)=>`<option value="u${i}" ${'u'+i===sel?'selected':''}>${esc(p.n)}</option>`).join('')+'</optgroup>':'')}
+function ksRender(){const k=KSD();KS_BASE=k.base;$('ksOn').checked=!!k.on;
+  $('ksGrid').innerHTML=`<label><span>Começa em</span><select id="ksBase"><option value="24" ${k.base===24?'selected':''}>Dó1 (tecla mais grave de teclados de 88)</option><option value="36" ${k.base===36?'selected':''}>Dó2 (KB-330 e teclados de 61)</option><option value="48" ${k.base===48?'selected':''}>Dó3 (teclados de 49 ou menores)</option></select></label>`+
+   k.map.map((v,i)=>`<label><span>${NN(k.base+i)}</span><select data-k="${i}">${ksOpts(v)}</select></label>`).join('')}
+$('ksB').onclick=()=>{$('ksPan').classList.toggle('hid');$('ksB').classList.toggle('on',!$('ksPan').classList.contains('hid'));ksRender()};
+$('ksOn').onchange=e=>{KSD().on=e.target.checked;save();toast(e.target.checked?'Atalhos ligados: as 6 teclas mais graves agora trocam o som':'Atalhos desligados')};
+$('ksGrid').onchange=e=>{const k=KSD();if(e.target.id==='ksBase'){k.base=+e.target.value;KS_BASE=k.base;save();ksRender();return}const i=e.target.dataset.k;if(i!=null){k.map[+i]=e.target.value;save()}};
+function ksRun(i){const v=KSD().map[i];if(!v)return;
+  if(v==='pad'){padOn(!pad.on);toast(pad.on?'Pad ligado em '+CIF[S.pad.key]:'Pad desligado')}
+  else if(v==='drum'){drEnsure();if(!drReady&&!DR.on)drInit();DR.on?drStop():drStart();toast(DR.on?'Bateria tocando':'Bateria parada')}
+  else if(v==='stop'){stopAll();toast('Tudo parado')}
+  else if(v==='next'){if(REP.on)repGo(REP.i+1);else toast('Nenhum repertório aberto')}
+  else{const n=presetApply(v);if(n)toast('Som: '+n)}
+  if(STG.on)stageLoad();if(cur.view==='mesa')renderMesa()}
+try{KS_BASE=KSD().base}catch(e){}
+
+/* ===== 4. enviar repertório para a equipe ===== */
+$('repShare').onclick=async()=>{if(!REP.ed.itens.length){$('repMsg').textContent='Adicione pelo menos uma música.';return}repCommit();const r=REPS.find(x=>x.id===REP.ed.id)||REP.ed;
+  const lines=(r.itens||[]).map((x,i)=>{const sg=songById(x.sid);return `${i+1}. ${sg?sg.title:'Música'} — tom ${keyName(sg,x.tr)}`});
+  const link=APPURL+'?rep='+encodeURIComponent(r.id);const dt=r.data?new Date(r.data+'T12:00').toLocaleDateString('pt-BR'):'';
+  const text=`🎵 ${r.nome||'Repertório'}${dt?' ('+dt+')':''}\n\n${lines.join('\n')}\n\nAbra no Tecla a Tecla (entre com sua conta):\n${link}`;
+  if(CL.user){try{await cloudPush()}catch(e){}}else toast('Dica: entre na sua conta para a equipe conseguir abrir pelo link');
+  try{await navigator.clipboard.writeText(text)}catch(e){}
+  if(navigator.share){try{await navigator.share({title:r.nome||'Repertório',text});return}catch(e){if(e&&e.name==='AbortError')return}}
+  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');$('repMsg').textContent='Lista copiada. Abrimos o WhatsApp para você enviar.'};
+(()=>{const want=new URLSearchParams(location.search).get('rep');if(!want)return;let n=0;const t=setInterval(()=>{n++;const r=REPS.find(x=>x.id===want);
+  if(r){clearInterval(t);tab('cifras');REP.on=true;REP.rep=r;repGo(0);toast('Repertório: '+(r.nome||''))}
+  else if(n>40){clearInterval(t);toast(CL.user?'Não encontrei esse repertório. Peça para quem enviou salvar de novo.':'Entre na sua conta (Perfil → Entrar) para abrir o repertório da equipe.')}},1000)})();
+
+/* ===== 6. treino diário ===== */
+const doy=()=>{const d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)};
+function TRD(){if(!S.tr||S.tr.d!==today())S.tr={d:today(),done:[],ear:0};return S.tr}
+function trMark(k){const t=TRD();if(!t.done.includes(k)){t.done.push(k);save();if(t.done.length===4){toast('Treino de hoje completo! 🎉');practiced()}}if(cur.view==='aulas')renderTreino()}
+function trEar(){const t=TRD();t.ear++;save();if(t.ear>=5)trMark('ear');else if(cur.view==='aulas')renderTreino()}
+let TRT=null;
+function renderTreino(){const t=TRD(),k=doy()%12,sg=S.lastSong&&songById(S.lastSong);
+  const chords=sg?songChords(sg,6):[0,2,4,5,7,9].map((iv,j)=>CIF[(k+iv)%12]+(['','m','m','','','m'][j]));
+  const st=(id,n,title,sub,body)=>`<div class="tstep ${t.done.includes(id)?'ok':''}"><span class="tn">${t.done.includes(id)?'✓':n}</span><div class="tt"><b>${title}</b><small>${sub}</small>${body||''}</div>`;
+  const nl=nextLesson();
+  $('treino').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h3>Treino de hoje · 10 minutos</h3><span class="chd">${t.done.length}/4 feitos. Muda todo dia.</span></div><button class="btn alt" id="trTimer"><span class="ttimer" id="trT">10:00</span></button></div>
+  <div class="tsteps">
+   ${st('esc',1,'Aquecimento: escala de '+CIF[k]+' maior','2 min · suba e desça devagar, com as duas mãos')}<button class="btn alt" data-tr="escO">▶ Ouvir</button><button class="btn alt" data-tr="escA">Abrir Escalas</button><button class="btn" data-tr="esc">Feito</button></div>
+   ${st('acd',2,sg?'Acordes de "'+esc(sg.title)+'"':'Acordes do tom de '+CIF[k],'3 min · toque cada um e troque sem parar',`<div class="tchips">${chords.map(c=>`<button data-ch="${esc(c)}">${esc(c)}</button>`).join('')}</div>`)}<button class="btn" data-tr="acd">Feito</button></div>
+   ${st('ear',3,'Ouvido: acerte 5 no desafio','3 min · '+Math.min(5,t.ear)+'/5 acertos hoje')}<button class="btn alt" data-tr="earG">Ir para o desafio</button></div>
+   ${st('les',4,'Lição: '+esc(nl.t),'2 min · continue a sua trilha')}<button class="btn alt" data-tr="lesG">Começar</button></div>
+  </div>`}
+$('treino').addEventListener('click',e=>{const ch=e.target.closest('[data-ch]');if(ch){playChordName(ch.dataset.ch);return}const b=e.target.closest('[data-tr]');if(!b)return;const a=b.dataset.tr,k=doy()%12;
+  if(a==='esc'||a==='acd')trMark(a);
+  if(a==='escO'){const ns=[0,2,4,5,7,9,11,12].map(i=>60+k+i);ns.concat(ns.slice(0,-1).reverse()).forEach((m,i)=>setTimeout(()=>{sound(m,.45,.7);showNotes([m])},i*330))}
+  if(a==='escA')tab('escalas');if(a==='earG')$('game').scrollIntoView({behavior:'smooth'});if(a==='lesG')startLesson(nextLesson());
+  if(b.id==='trTimer'||e.target.closest('#trTimer')){}});
+$('treino').addEventListener('click',e=>{if(!e.target.closest('#trTimer'))return;if(TRT){clearInterval(TRT);TRT=null;$('trT').textContent='10:00';return}let left=600;TRT=setInterval(()=>{left--;const el=$('trT');if(el)el.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left<=0){clearInterval(TRT);TRT=null;toast('10 minutos! Ótimo treino.');practiced()}},1000)});
+
+/* ===== 7. que acorde é esse ===== */
+function qaUpd(held,name){if(!$('qaN'))return;held=[...held].sort((a,b)=>a-b);if(!name)name=detect(held);
+  $('qaN').textContent=name||(held.length===1?nm(held[0]):'–');
+  if(!held.length){$('qaD').textContent='Segure as notas juntas para eu reconhecer.';return}
+  const ns=held.map(nm).join(' · ');let d='Notas: '+ns;if(name&&name.includes('/'))d+=' · Inversão: o baixo é '+name.split('/')[1];else if(name)d+=' · Posição fundamental';if(!name&&held.length>1)d+=' · Não reconheci esse acorde';$('qaD').textContent=d}
+$('qaGo').onclick=()=>{const n=$('qaN').textContent;if(!n||n==='–')return;$('acQ').value=n;$('acQ').dispatchEvent(new Event('input'));$('acQ').scrollIntoView({behavior:'smooth',block:'center'})};
+
+/* ===== 8b/9. tutoriais: guardar vídeo + estudos por assunto ===== */
+function tuVidOpts(){$('tuVidS').innerHTML='<option value="">Escolha a cifra…</option>'+allSongs().map(x=>`<option value="${esc(x.id)}">${esc(x.title||'Sem nome')}</option>`).join('')}
+$('tuVidB').onclick=()=>{const u=$('tuVid').value.trim(),sg=songById($('tuVidS').value);if(!ytId(u)){toast('Cole um link do YouTube');return}if(!sg){toast('Escolha a cifra');return}songYtSet(sg,u);$('tuVid').value='';toast('Vídeo guardado em "'+sg.title+'". Abra a cifra e toque em 📺 Vídeo ao lado.')};
+const EST=[
+ ['teclado','Iniciante','Postura e dedilhado','Como sentar, a altura das mãos e a numeração dos dedos (1 = polegar). Base para tocar sem dor e com mais agilidade.','postura mãos dedilhado teclado iniciante aula','aulas'],
+ ['teclado','Iniciante','Notas e oitavas no teclado','Onde fica cada nota (Dó, Ré, Mi…), as teclas pretas (sustenidos e bemóis) e como achar o Dó central.','notas no teclado para iniciantes aula','aulas'],
+ ['teclado','Iniciante','Acordes maiores e menores','Como montar qualquer acorde maior e menor com a regra das distâncias. É o que mais se usa em cifra.','como montar acordes maiores e menores no teclado aula','acordes'],
+ ['teclado','Iniciante','Escalas maiores','A escala é a "família" de notas de cada tom. Treinar escalas dá agilidade e ajuda a improvisar.','escala maior teclado iniciante aula','escalas'],
+ ['teclado','Iniciante','Leitura de partitura','Clave de sol e de fá, figuras de tempo e como ler devagar, sem decorar.','leitura de partitura para teclado iniciante aula','aulas'],
+ ['teclado','Intermediário','Inversões de acordes','Tocar o mesmo acorde em posições diferentes deixa a troca de acordes suave e bonita.','inversões de acordes teclado aula','acordes'],
+ ['teclado','Intermediário','Campo harmônico','Quais acordes combinam em cada tom. Com isso você prevê os acordes da música e tira de ouvido mais rápido.','campo harmônico maior teclado aula','teoria'],
+ ['teclado','Intermediário','Acordes com 7ª, 9ª e 4ª','As "cores" do louvor: G9, Am7, D4. Como montar e quando usar.','acordes com sétima e nona teclado louvor aula','acordes'],
+ ['teclado','Intermediário','Levadas de louvor','Ritmos de mão direita e esquerda para músicas lentas, médias e animadas.','levadas de teclado para louvor aula','cifras'],
+ ['teclado','Intermediário','Mão esquerda: baixo e oitavas','Como fazer o baixo com a mão esquerda para o som ficar cheio, sem embolar.','mão esquerda baixo oitavas teclado louvor aula','aulas'],
+ ['teclado','Intermediário','Pads e timbres worship','Como usar pad contínuo, cordas e piano juntos no culto sem brigar com a banda.','pad worship teclado como usar no culto aula','mesa'],
+ ['teclado','Intermediário','Mudar o tom (transposição)','Subir ou descer o tom para a voz de quem canta, sem errar os acordes.','como transpor tom da música teclado aula','cifras'],
+ ['teclado','Avançado','Cadências e acordes de passagem','Acordes que "ligam" um ao outro, típicos do gospel, como o II-V-I e os diminutos.','acordes de passagem gospel teclado aula','teoria'],
+ ['teclado','Avançado','Improvisação e preenchimentos','Frases curtas entre as partes cantadas, usando a escala pentatônica e os acordes.','improvisação teclado louvor preenchimentos aula','escalas'],
+ ['violao','Iniciante','Afinar o violão','Afinar de ouvido ou com afinador. Violão desafinado atrapalha todo o aprendizado.','como afinar violão iniciante aula','violao'],
+ ['violao','Iniciante','Primeiros acordes','Os acordes abertos mais usados (C, G, D, Am, Em) e como trocar entre eles.','primeiros acordes violão iniciante aula','violao'],
+ ['violao','Iniciante','Batidas de louvor','As batidas básicas para tocar a maioria das músicas de igreja.','batidas violão louvor iniciante aula','violao'],
+ ['violao','Intermediário','Pestana','Como fazer pestana sem dor e sem som abafado. Abre muitos acordes novos.','como fazer pestana violão aula','violao'],
+ ['violao','Intermediário','Dedilhado','Padrões de dedilhado para músicas lentas e ministração.','dedilhado violão louvor aula','violao'],
+ ['violao','Intermediário','Capotraste','Mudar o tom da música mantendo os mesmos desenhos de acorde.','como usar capotraste violão aula','violao'],
+ ['violao','Avançado','Solos e pentatônica','Escalas para solar e fazer introduções no violão.','escala pentatônica violão solo aula','escalas'],
+ ['bateria','Iniciante','Postura e baquetas','Como segurar as baquetas, a altura do banco e a posição dos pés.','postura bateria como segurar baquetas aula','bateria'],
+ ['bateria','Iniciante','Primeira levada 4/4','A levada básica de bumbo, caixa e chimbal que serve para muitas músicas.','primeira levada bateria iniciante aula','bateria'],
+ ['bateria','Iniciante','Viradas simples','Viradas curtas para mudar de parte da música sem perder o tempo.','viradas simples bateria iniciante aula','bateria'],
+ ['bateria','Intermediário','Levadas de louvor e worship','Levadas com dinâmica para músicas que começam suaves e crescem.','levadas bateria worship louvor aula','bateria'],
+ ['bateria','Intermediário','Rudimentos','Toques simples, duplos e paradiddles: a ginástica das mãos.','rudimentos bateria aula','bateria'],
+ ['bateria','Intermediário','Tocar com metrônomo','Manter o andamento firme. A bateria segura o tempo de toda a banda.','como estudar bateria com metrônomo aula','bateria'],
+ ['bateria','Avançado','Independência e compasso 6/8','Bumbo e chimbal independentes e as levadas em 6/8.','independência bateria compasso 6/8 aula','bateria'],
+ ['todos','Iniciante','Teoria musical básica','Notas, tons, semitons e como a música se organiza. Vale para qualquer instrumento.','teoria musical básica para iniciantes aula','teoria'],
+ ['todos','Iniciante','Ritmo e compasso','Contar o tempo, entender 4/4, 3/4 e 6/8, e não acelerar.','ritmo e compasso música para iniciantes aula','bateria'],
+ ['todos','Intermediário','Tirar música de ouvido','Achar o tom e os acordes ouvindo, com dicas práticas.','como tirar música de ouvido aula','acordes'],
+ ['todos','Intermediário','Tocar em equipe de louvor','Combinar com a banda, dinâmica, não embolar com outros instrumentos e seguir o ministro.','como tocar em equipe de louvor dicas banda aula','mesa']];
+let STF='Todos';
+function renderEst(){pickRow($('stF'),[['Todos','Todos os níveis'],['Iniciante','Iniciante'],['Intermediário','Intermediário'],['Avançado','Avançado']],STF,v=>{STF=v;renderEst()});
+  const L=EST.filter(e=>(e[0]===TU.ins||e[0]==='todos')&&(STF==='Todos'||e[1]===STF));
+  $('estudos').innerHTML=L.map((e,i)=>`<div class="est"><span class="tag ${e[1]==='Intermediário'?'i':e[1]==='Avançado'?'a':''}">${e[1]}</span><h3>${esc(e[2])}</h3><p>${esc(e[3])}</p>
+   <button class="btn" data-q="${esc(e[4]+(e[0]==='todos'?' '+TU_INS[TU.ins].n:''))}">▶ Aulas no YouTube</button><button class="btn alt" data-app="${e[5]}">Praticar no app</button></div>`).join('')}
+$('estudos').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.q)window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(b.dataset.q),'_blank','noopener');else if(b.dataset.app)tab(b.dataset.app)};
+$('pdAuto').checked=S.pad.autoKey!==false;$('pdAuto').onchange=e=>{S.pad.autoKey=e.target.checked;save()};
 let RLEARN=null;
 const NN=m=>['Dó','Dó#','Ré','Ré#','Mi','Fá','Fá#','Sol','Sol#','Lá','Lá#','Si'][m%12]+(Math.floor(m/12)-1);
 const RPRE=[
@@ -3029,7 +3257,7 @@ function tab(t){
   cur.playing=false;if(t!=='play'){cur.mode='home';setHint()}cur.view=t;mark([],'show');
   if(t==='aulas')renderAulas();if(t==='escalas'){show(t);renderScale();return}if(t==='acordes'){show(t);renderAc();return}
   if(t==='cifras'){renderList();cfPane(song&&!$('cfView').classList.contains('hid')?'cfView':'cfList')}
-  if(t==='pads')padInit();if(t==='sons')renderSons();if(t==='violao')gInit();if(t==='bateria')drInit();if(t==='lider')liderLoad();if(t==='rack')renderRack();if(t==='mesa')renderMesa();if(t==='tutoriais')renderTut();
+  if(t==='pads')padInit();if(t==='sons')renderSons();if(t==='violao')gInit();if(t==='bateria')drInit();if(t==='lider')liderLoad();if(t==='rack')renderRack();if(t==='mesa')renderMesa();if(t==='aulas')renderTreino();if(t==='acordes')qaUpd([...down],null);if(t==='tutoriais')renderTut();
   show(t);if(t!=='aulas')centerKb(60);
 }
 const ensureProfile=()=>{if(!S.profile||!S.profile.dev){S.profile={why:'fun',exp:'some',dev:'pc',...(S.profile||{})};save()}};
