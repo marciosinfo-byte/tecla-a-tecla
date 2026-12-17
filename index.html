@@ -1330,7 +1330,7 @@ const GMSRC={"brilhante": "bright_acoustic_piano", "rhodes": "electric_piano_1",
 const GMURL='https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@gh-pages/MusyngKite/',SALURL='https://cdn.jsdelivr.net/gh/Tonejs/audio@master/salamander/';
 const NOTEM=n=>{const m=n.match(/^([A-G])(b|s|#)?(\d)$/);return 12*(+m[3]+1)+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='b'?-1:m[2]?1:0)};
 const loadScript=src=>new Promise((ok,ko)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=ko;document.head.appendChild(t)});
-const ONLINE_SONS=/(netlify|vercel)\.app$/.test(location.hostname);
+const ONLINE_SONS=/((netlify|vercel)\.app|github\.io)$/.test(location.hostname);
 const FLAT=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'],SALN=['C','Cs','D','Ds','E','F','Fs','G','Gs','A','As','B'];
 async function fetchC(u){let cc=null;try{cc=await caches.open('tecla-sons');const hit=await cc.match(u);if(hit)return await hit.arrayBuffer()}catch(e){}
   const r=await fetch(u);if(!r.ok)throw r.status;const ab=await r.arrayBuffer();try{if(cc)cc.put(u,new Response(ab.slice(0),{headers:{'Content-Type':'audio/mpeg'}}))}catch(e){}return ab}
@@ -2796,7 +2796,7 @@ $('kit').addEventListener('pointerdown',e=>{const gk=e.target.closest('[data-k]'
   if(!RM){const h=({kick:215,snare:200,hat:45,open:40,crash:48,ride:52,tomh:280,tom:260,toml:240,rim:180,clap:320})[k]||200;for(let i=0;i<10;i++)parts.push({t:'dot',x:e.clientX,y:e.clientY,vx:(Math.random()-.5)*4,vy:-1-Math.random()*3,g:.06,life:1,dec:.03,s:2+Math.random()*3,h,rot:0,vr:0});fxGo()}});
 
 /* ================= lembrete ================= */
-const APPURL='https://tecla-a-tecla.netlify.app';
+const APPURL='https://marciosinfo-byte.github.io/tecla-a-tecla/';
 function remDates(){const[h,m]=($('remT').value||'19:00').split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);if(d<new Date())d.setDate(d.getDate()+1);const e=new Date(d.getTime()+15*60000);const f=x=>x.getFullYear()+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0')+'T'+String(x.getHours()).padStart(2,'0')+String(x.getMinutes()).padStart(2,'0')+'00';return[f(d),f(e)]}
 function remLink(){const[a,b]=remDates();$('remG').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Praticar teclado (Tecla a Tecla)')+'&details='+encodeURIComponent('15 minutos de prática: '+APPURL)+'&dates='+a+'/'+b+'&ctz=America/Sao_Paulo&recur='+encodeURIComponent('RRULE:FREQ=DAILY')}
 $('remT').oninput=()=>{S.remT=$('remT').value;save();remLink()};if(S.remT)$('remT').value=S.remT;remLink();
