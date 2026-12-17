@@ -591,6 +591,43 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:34px}
 .ttimer{font:800 20px 'Roboto Mono',monospace;color:#8ab8ff}
 .tlist button{min-height:32px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:700;color:var(--ink)}
 </style>
+<style id="mxfitcss">
+/* Mesa cabe na tela: sem rolagem da página, em qualquer aparelho */
+.mxtabs{display:none}
+html.mxfit,html.mxfit body{overflow:hidden!important;overscroll-behavior:none}
+html.mxfit #mesa{padding-top:6px!important;padding-bottom:0!important}
+html.mxfit #mesa .wrap{height:var(--mxH,80vh);display:flex;flex-direction:column;overflow:hidden}
+html.mxfit .mxtop{flex:none;margin:0 0 6px;align-items:center}
+html.mxfit .mxttl .chd{display:none}html.mxfit .mxttl h1{font-size:22px!important}
+html.mxfit #mxWarn{flex:none;margin:0 0 6px;padding:6px 10px}
+html.mxfit #ksPan{flex:none;max-height:38%;overflow:auto;margin-bottom:6px}
+html.mxfit .mxwrap{flex:1;min-height:0;align-items:stretch;grid-template-rows:minmax(0,1fr)}
+html.mxfit .mxb{position:static;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+html.mxfit .mxbin{display:flex;flex-direction:column;min-height:0;flex:1}
+html.mxfit .mxlist{flex:1;max-height:none;min-height:0}
+html.mxfit .mx{min-height:0;height:100%;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(205px,1fr);overflow-x:auto;overflow-y:hidden;align-items:stretch;scrollbar-width:thin}
+html.mxfit .ch{height:100%;min-height:0;grid-template-rows:auto minmax(0,1fr)}
+html.mxfit .ch .body{overflow-y:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#3a414d transparent}
+html.mxfit .chf{height:100%;min-height:0;grid-template-rows:minmax(0,1fr) auto auto auto;align-content:stretch;padding-bottom:6px}
+html.mxfit .chf .mtr,html.mxfit .chf .fd{height:auto;min-height:70px;align-self:stretch}
+html.mxfit #mesa{padding-bottom:0!important}html.mxfit #mesa~*{}
+html.mxfit .chf .fd input{width:var(--fdw,140px)}
+@media(max-height:700px){html.mxfit .ch .hdr{padding:4px 6px}html.mxfit .ch .lcd{min-height:30px}html.mxfit .knob .kin{height:20px}html.mxfit .knobs{gap:2px 10px}html.mxfit #mxPadModeD{display:none}html.mxfit .ch .cbtn{min-height:34px}}
+@media(max-width:1100px){html.mxfit .mxwrap{grid-template-columns:200px minmax(0,1fr)}}
+@media(max-width:760px){
+  html.mxfit .mxtop{flex-wrap:nowrap;gap:6px}html.mxfit .mxttl{display:none}html.mxfit .mxbar{flex-wrap:nowrap;overflow-x:auto;width:100%;padding:4px 6px}
+  html.mxfit .mxbar>*{flex:none}html.mxfit .mxbar .tg{white-space:nowrap}html.mxfit .mxbar label{font-size:0;gap:0}html.mxfit .mxbar select{min-height:32px;max-width:160px;font-size:13px}
+  html.mxfit .mxwrap{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr);gap:6px}
+  html.mxfit .mxb{padding:0;border:0;background:none;box-shadow:none}html.mxfit .mxb .mxbt{min-height:34px;margin:0}
+  html.mxfit .mxb.open{padding:8px;border:1px solid var(--edge);background:var(--pn);grid-row:1/-1}
+  html.mxfit .mxb.open .mxbt{margin-bottom:6px}html.mxfit .mxb.open~.mxtabs,html.mxfit .mxb.open~.mx{display:none}
+  html.mxfit .mxtabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+  html.mxfit .mxtabs button{flex:none;min-height:32px;padding:2px 10px;border-radius:999px;border:1px solid var(--edge);background:var(--edge2);color:#cfd6e2;font-size:12px;font-weight:800}
+  html.mxfit .mxtabs button.sel{background:var(--c,#4b9bff);color:#06101e;border-color:transparent}
+  html.mxfit .mx{grid-auto-columns:100%;scroll-snap-type:x mandatory;gap:10px}
+  html.mxfit .ch{scroll-snap-align:start}
+}
+</style>
 <section id="mesa" class="pg hid studio"><div class="wrap">
   <div class="mxtop">
     <div class="mxttl"><h1>Mesa de som</h1><span class="chd">Escolha o som na biblioteca, ele entra no canal marcado. Arraste as barrinhas para ajustar; dois cliques numa barrinha voltam ao padrão.</span></div>
@@ -618,6 +655,7 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:34px}
         <div class="mxlist" id="mxList"></div>
       </div>
     </aside>
+    <div class="mxtabs" id="mxTabs"></div>
     <div class="mx" id="mx">
       <div id="mxSlots" style="display:contents"></div>
       <div class="ch" style="--c:#a78bfa" id="chPad">
@@ -2855,7 +2893,7 @@ function renderMesa(){drEnsure();const rk=R();syncSnd();setTimeout(sndWarnUI,0);
   $('chMaster').querySelectorAll('input[data-g]').forEach(x=>x.value=rk.fx[x.dataset.g]);
   $('mxPadLcd').innerHTML=`<b>Pad · ${esc(TIM[S.pad.tim].n)}</b><small>Tom ${KEYS.find(([i])=>i===S.pad.key)[1]} · ${({fixo:'Tom fixo',maior:'Acorde maior',menor:'Acorde menor',cifra:'Segue a cifra'})[S.pad.mode]||''}</small>`;
   $('mxDrLcd').innerHTML=`<b>Bateria · ${esc((PATS[S.drum.pat]||{n:''}).n)}</b><small>${S.drum.bpm} BPM · ${DR.on?'tocando':'parada'}</small>`;
-  mxBrowser();knobsInit($('mesa'));metStart()}
+  mxBrowser();knobsInit($('mesa'));metStart();mxFit();mxTabs()}
 const mxSlot=e=>{const ch=e.target.closest('.ch[data-i]');return ch?+ch.dataset.i:-1};
 $('mxSlots').addEventListener('click',e=>{const i=mxSlot(e);if(i<0)return;const rk=R(),s=rk.slots[i];
   const chip=e.target.closest('.chips button');if(chip){setSlotInst(i,chip.dataset.k);renderMesa();return}
@@ -3223,6 +3261,22 @@ function teamRecv(p){let sg=songById(p.sid);if(!sg&&p.text)sg={id:p.sid,title:p.
   setTimeout(()=>fetch('https://api.github.com/repos/marciosinfo-byte/tecla-a-tecla/releases/latest').then(r=>r.json()).then(d=>{if(d&&d.tag_name&&newer(d.tag_name,v)){const box=document.createElement('div');box.className='upd';
     box.innerHTML=`<span>🎉 Versão nova do Tecla a Tecla: <b>${esc(d.tag_name)}</b></span><button class="btn" id="updGo">Baixar</button><button class="btn alt" id="updX">Depois</button>`;document.body.appendChild(box);
     $('updGo').onclick=()=>{const a=(d.assets||[]).find(x=>/Instalador/i.test(x.name));window.open(a?a.browser_download_url:d.html_url,'_blank');box.remove()};$('updX').onclick=()=>box.remove()}}).catch(()=>{}),4000)})();
+/* --- Mesa cabe na tela --- */
+let mxRO=null,mxFitT=0;
+function mxFit(){const on=cur.view==='mesa';document.documentElement.classList.toggle('mxfit',on);if(!on)return;requestAnimationFrame(mxFit2)}
+function mxFit2(){if(cur.view!=='mesa')return;
+  const w=$('mesa').querySelector('.wrap');scrollTo(0,0);const top=w.getBoundingClientRect().top;
+  const bn=$('bnav'),bh=bn&&getComputedStyle(bn).display!=='none'?bn.getBoundingClientRect().height:0;
+  const H=Math.max(320,Math.floor((window.visualViewport?visualViewport.height:innerHeight)-top-bh-8));$('mesa').style.setProperty('--mxH',H+'px');
+  requestAnimationFrame(()=>{document.querySelectorAll('#mesa .fd').forEach(fd=>{const h=fd.clientHeight;if(h)fd.style.setProperty('--fdw',Math.max(50,h-18)+'px')});
+    if(!mxRO&&window.ResizeObserver){mxRO=new ResizeObserver(()=>{clearTimeout(mxFitT);mxFitT=setTimeout(()=>{document.querySelectorAll('#mesa .fd').forEach(fd=>{const h=fd.clientHeight;if(h)fd.style.setProperty('--fdw',Math.max(50,h-18)+'px')})},30)});mxRO.observe($('mx'))}})}
+addEventListener('resize',()=>{clearTimeout(mxFitT);mxFitT=setTimeout(mxFit,60)});
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{clearTimeout(mxFitT);mxFitT=setTimeout(mxFit,60)});
+function mxTabs(){const el=$('mxTabs');if(!el)return;const chs=[...document.querySelectorAll('#mx .ch')];
+  el.innerHTML=chs.map((c,i)=>{const t=c.dataset.i!=null?(+c.dataset.i+1)+' · '+(c.querySelector('.lcd b')||{textContent:''}).textContent.split('(')[0].trim():c.id==='chPad'?'Pad':c.id==='chDr'?'Bateria':'Geral';return `<button data-k="${i}" style="--c:${getComputedStyle(c).getPropertyValue('--c')}">${esc(t)}</button>`}).join('');
+  const mark=()=>{const mx=$('mx'),i=Math.round(mx.scrollLeft/Math.max(1,mx.clientWidth));[...el.children].forEach((b,j)=>b.classList.toggle('sel',j===i))};mark();
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=chs[+b.dataset.k];if(c)$('mx').scrollTo({left:c.offsetLeft-$('mx').offsetLeft,behavior:'smooth'})};
+  $('mx').onscroll=()=>{clearTimeout(mxTabs.t);mxTabs.t=setTimeout(mark,80)}}
 let RLEARN=null;
 const NN=m=>['Dó','Dó#','Ré','Ré#','Mi','Fá','Fá#','Sol','Sol#','Lá','Lá#','Si'][m%12]+(Math.floor(m/12)-1);
 const RPRE=[
@@ -3513,7 +3567,7 @@ function tab(t){
   cur.playing=false;if(t!=='play'){cur.mode='home';setHint()}cur.view=t;mark([],'show');
   if(t==='aulas')renderAulas();if(t==='escalas'){show(t);renderScale();return}if(t==='acordes'){show(t);renderAc();return}
   if(t==='cifras'){renderList();cfPane(song&&!$('cfView').classList.contains('hid')?'cfView':'cfList')}
-  if(t==='pads')padInit();if(t==='sons')renderSons();if(t==='violao')gInit();if(t==='bateria')drInit();if(t==='lider')liderLoad();if(t==='rack')renderRack();if(t==='mesa')renderMesa();if(t==='aovivo')renderLive();try{teamUI()}catch(e){}if(t==='aulas')renderTreino();if(t==='acordes')qaUpd([...down],null);if(t==='tutoriais')renderTut();
+  if(t==='pads')padInit();if(t==='sons')renderSons();if(t==='violao')gInit();if(t==='bateria')drInit();if(t==='lider')liderLoad();if(t==='rack')renderRack();if(t==='mesa')renderMesa();if(t==='aovivo')renderLive();try{teamUI()}catch(e){}try{mxFit()}catch(e){}if(t==='aulas')renderTreino();if(t==='acordes')qaUpd([...down],null);if(t==='tutoriais')renderTut();
   show(t);if(t!=='aulas')centerKb(60);
 }
 const ensureProfile=()=>{if(!S.profile||!S.profile.dev){S.profile={why:'fun',exp:'some',dev:'pc',...(S.profile||{})};save()}};
