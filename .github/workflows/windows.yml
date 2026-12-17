@@ -1,0 +1,33 @@
+name: Programa para Windows
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Copiar o app para o programa
+        shell: bash
+        run: cp index.html supabase.js 591.supabase.js icon-192.png icon-512.png manifest.webmanifest desktop/app/
+      - name: Gerar instalador
+        working-directory: desktop
+        run: |
+          npm install
+          npx electron-builder --win nsis portable --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tecla-a-Tecla-Windows
+          path: desktop/dist/*.exe
+      - name: Publicar na página de versões
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: desktop/dist/*.exe
+          name: Tecla a Tecla ${{ github.ref_name }}
+          body: "Baixe o Tecla-a-Tecla-Instalador e abra para instalar. Se o Windows avisar 'O Windows protegeu o computador', clique em 'Mais informações' e depois em 'Executar assim mesmo'."

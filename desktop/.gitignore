@@ -1,0 +1,8 @@
+node_modules/
+dist/
+app/index.html
+app/supabase.js
+app/591.supabase.js
+app/icon-192.png
+app/icon-512.png
+app/manifest.webmanifest
