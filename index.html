@@ -1693,11 +1693,11 @@ const ptrUp=e=>{const m=ptrs[e.pointerId];if(m!=null){delete ptrs[e.pointerId];n
 const KMAP={a:60,w:61,s:62,e:63,d:64,f:65,t:66,g:67,y:68,h:69,u:70,j:71,k:72,o:73,l:74,p:75,'ç':76,';':76};
 const typing=()=>/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement&&document.activeElement.tagName);
 addEventListener('keydown',e=>{
-  if(typing()||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(!e.key||typing()||e.ctrlKey||e.metaKey||e.altKey)return;try{if(STG.on)return}catch(x){}
   if(cur.view==='cifras'&&!$('cfView').classList.contains('hid')&&(e.key===' '||e.key==='ArrowRight')){e.preventDefault();cvStep(1);return}
   if(cur.view==='cifras'&&!$('cfView').classList.contains('hid')&&e.key==='ArrowLeft'){e.preventDefault();cvStep(-1);return}
   if(e.repeat)return;const m=KMAP[e.key.toLowerCase()];if(m==null||$('dock').classList.contains('hid'))return;e.preventDefault();if(!down.has(m))noteOn(m,'pc')});
-addEventListener('keyup',e=>{const m=KMAP[e.key.toLowerCase()];if(m!=null)noteOff(m)});
+addEventListener('keyup',e=>{if(!e.key)return;const m=KMAP[e.key.toLowerCase()];if(m!=null)noteOff(m)});
 
 /* MIDI (Revas KB-330 e outros teclados USB) */
 const midiChip=$('midiChip');
