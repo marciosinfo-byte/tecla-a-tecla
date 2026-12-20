@@ -926,21 +926,24 @@ html.lite .mtr{display:none}
 .tun.ok .cents i{background:var(--ok)}
 .gch{font:700 46px/1 'Roboto Mono',monospace;color:var(--red);text-align:center;min-height:56px}
 </style>
-<section id="violao" class="pg hid"><div class="wrap">
-  <h1>Violão</h1>
-  <p class="lead">Ligue o violão (ou guitarra) no notebook pela interface USB, como a Guitar Link. Funciona com o app aberto pela pasta no Chrome do notebook. Use fone ou caixa: sem fone o som pode microfonar.</p>
+<section id="violao" class="pg hid"><div class="wrap vwrap">
+  <div class="vtop"><h1>Violão</h1><span class="chd" id="vHint">Com cabo (interface USB) ou com um violão comum pelo microfone do notebook.</span></div>
+  <div class="vtabs" id="vTabs"><button data-v="vCon" class="sel">Conectar</button><button data-v="tunBox">Afinador</button><button data-v="vPed">Efeitos</button><button data-v="vSyn">Outro instrumento</button><button data-v="vPad">Pad e acordes</button></div>
   <div class="vgrid">
-    <div class="card ctl"><h3>1. Conectar</h3>
+    <div class="card ctl vcard on" id="vCon"><h3>1. Conectar</h3>
+      <div class="pick" id="gMode"><button data-v="cabo">🎸 Com cabo / interface</button><button data-v="mic">🎤 Violão comum (microfone)</button></div>
+      <small class="chd" id="gModeD"></small>
       <div><b>Entrada de áudio</b><select id="gIn" style="width:100%"><option value="">Entrada padrão</option></select></div>
       <div class="row"><button class="btn" id="gOn">Ligar violão</button><span id="gSt" style="color:var(--mut)">Desligado</span></div>
-      <div><b>Nível de entrada</b><div class="meter"><i id="gLvl"></i></div><small style="color:var(--mut)">Se ficar vermelho, baixe o botão LEVEL da interface para LO.</small></div>
+      <div><b>Nível de entrada</b><div class="meter"><i id="gLvl"></i></div></div>
+      <label class="kn2">Sensibilidade (sobe se o app não ouvir as notas)<input type="range" id="gSens" min="0" max="1" step="0.01"></label>
       <label class="ck"><input type="checkbox" id="gMon" checked> Ouvir o violão com os efeitos</label>
     </div>
-    <div class="card tun" id="tunBox"><h3 style="text-align:left">2. Afinador</h3>
+    <div class="card tun vcard" id="tunBox"><h3 style="text-align:left">2. Afinador</h3>
       <b id="tNote">–</b><div class="cents"><i id="tNeedle"></i></div><div id="tInfo" style="color:var(--mut)">Toque uma corda solta</div>
       <div class="pick" id="tStr" style="justify-content:center;margin-top:10px"></div>
     </div>
-    <div class="card ctl"><h3>3. Pedaleira de efeitos</h3>
+    <div class="card ctl vcard" id="vPed"><h3>3. Pedaleira de efeitos</h3><div class="vpedg">
       <div class="pick" id="gPre"></div>
       <div class="row"><button class="btn alt" id="gDemo">Ouvir exemplo (sem violão)</button><select id="gDemoI"><option value="nylon">Violão nylon</option><option value="aco">Violão de aço</option><option value="guitarra" selected>Guitarra</option></select></div>
       <div><b>Ganho (sujeira)</b><input type="range" id="gDrive" min="0" max="1" step="0.01"></div>
@@ -949,20 +952,46 @@ html.lite .mtr{display:none}
       <div><b>Delay</b><input type="range" id="gDel" min="0" max="1" step="0.01"></div>
       <div><b>Reverb</b><input type="range" id="gRev" min="0" max="1" step="0.01"></div>
       <div><b>Volume</b><input type="range" id="gVol" min="0" max="1.5" step="0.01"></div>
-    </div>
-    <div class="card ctl"><h3>4. Violão vira outro instrumento</h3>
-      <p style="margin:0;color:var(--mut)">Toque <b>uma nota por vez</b> (melodias e solos) e o app toca junto com o som escolhido. Funciona melhor com notas limpas e bem tocadas.</p>
-      <label class="ck"><input type="checkbox" id="gSyn"> Ligar</label>
+    </div></div>
+    <div class="card ctl vcard" id="vSyn"><h3>4. Violão vira outro instrumento</h3>
+      <p class="chd" style="margin:0">O app ouve o que você toca e repete com outro som.</p>
+      <label class="ck"><input type="checkbox" id="gSyn"><span><b>Notas</b> (melodias e solos, uma nota por vez)</span></label>
+      <label class="ck"><input type="checkbox" id="gSynCh"><span><b>Acordes</b> (faça a batida: o app toca o acorde com o som escolhido)</span></label>
       <div><b>Som</b><select id="gSynI" style="width:100%"></select></div>
       <label class="ck"><input type="checkbox" id="gSynOnly"> Ouvir só o instrumento (sem o violão)</label>
     </div>
-    <div class="card ctl"><h3>5. Pad segue o acorde do violão</h3>
-      <p style="margin:0;color:var(--mut)">Faça o acorde e deixe soar: o app reconhece acordes maiores e menores e muda o pad (aba Pads) e a cifra junto.</p>
+    <div class="card ctl vcard" id="vPad"><h3>5. Pad e cifra seguem o violão</h3>
+      <p class="chd" style="margin:0">Faça o acorde e deixe soar: o app reconhece acordes maiores e menores, muda o pad e marca a cifra.</p>
       <label class="ck"><input type="checkbox" id="gPad"> Ligar reconhecimento de acordes</label>
       <div class="gch" id="gCh">–</div>
     </div>
   </div>
 </div></section>
+<style>
+.vtabs{display:none}
+.vpedg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}.vpedg>.pick,.vpedg>.row{grid-column:1/-1}.vpedg>div{min-width:0}
+#gMode{flex-wrap:wrap}#gMode button{flex:1;min-width:150px}
+html.vfit,html.vfit body{overflow:hidden!important;overscroll-behavior:none}
+html.vfit #violao{padding-top:6px!important;padding-bottom:0!important}
+html.vfit .vwrap{height:var(--vH,70vh);display:flex;flex-direction:column;overflow:hidden;max-width:none;padding:0 14px}
+html.vfit .vtop{flex:none;display:flex;gap:14px;align-items:baseline;margin-bottom:6px}html.vfit .vtop h1{margin:0;font-size:24px!important}
+html.vfit .vgrid{flex:1;min-height:0;margin:0;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"con ped syn" "tun ped pad"}
+html.vfit #vCon{grid-area:con}html.vfit #tunBox{grid-area:tun}html.vfit #vPed{grid-area:ped}html.vfit #vSyn{grid-area:syn}html.vfit #vPad{grid-area:pad}
+html.vfit #fret{max-height:clamp(90px,19vh,200px)}html.vfit #fretWrap{padding-bottom:4px}html.vfit #fretInfo{padding:0;min-height:0}
+@media(max-height:760px){html.vfit #fretInfo{display:none}html.vfit #fretBar{padding:2px 0}}
+html.vfit .vcard{flex-direction:column;align-items:stretch;min-height:0;overflow-y:auto;padding:10px 12px;gap:6px;scrollbar-width:thin}
+html.vfit .vcard h3{font-size:15px;margin:0 0 2px}
+html.vfit #tunBox b#tNote{font-size:44px}html.vfit .gch{font-size:40px}
+@media(max-height:720px){html.vfit .vcard .btn{min-height:34px}html.vfit .vcard select{min-height:32px}html.vfit #tunBox b#tNote{font-size:34px}}
+@media(max-width:900px){
+  html.vfit .vtop .chd{display:none}
+  html.vfit .vtabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:none;margin-bottom:6px}
+  html.vfit .vtabs button{flex:none;min-height:34px;padding:2px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:800;font-size:13px;color:var(--ink)}
+  html.vfit .vtabs button.sel{background:#4b9bff;color:#06101e;border-color:transparent}
+  html.vfit .vgrid{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr);grid-template-areas:none}
+  html.vfit .vcard{display:none;grid-area:auto!important}html.vfit .vcard.on{display:flex;flex-direction:column;align-items:stretch}html.vfit .vpedg{grid-template-columns:1fr 1fr}
+}
+</style>
 
 <style>
 #dock{position:sticky;bottom:0;z-index:4;background:#1a1614;color:#f3eee6}
@@ -2371,17 +2400,17 @@ async function gStart(){
     GT.on=true;gApply();gList();$('gOn').textContent='Desligar violão';$('gSt').textContent='Ligado';GT.timer=setInterval(gTick,60);GT.ctimer=setInterval(gChroma,140);
   }catch(e){$('gSt').textContent='Não consegui acessar a entrada de áudio. Abra o app pela pasta no Chrome e permita o microfone.'}
 }
-function gStop(){GT.on=false;clearInterval(GT.timer);clearInterval(GT.ctimer);try{GT.st.getTracks().forEach(t=>t.stop());GT.n.out.disconnect()}catch(e){}if(GT.sv){GT.sv.stop();GT.sv=null}$('gOn').textContent='Ligar violão';$('gSt').textContent='Desligado';$('gLvl').style.width='0'}
+function gStop(){try{gChStop()}catch(e){}GT.on=false;clearInterval(GT.timer);clearInterval(GT.ctimer);try{GT.st.getTracks().forEach(t=>t.stop());GT.n.out.disconnect()}catch(e){}if(GT.sv){GT.sv.stop();GT.sv=null}$('gOn').textContent='Ligar violão';$('gSt').textContent='Desligado';$('gLvl').style.width='0'}
 async function gList(){try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');const sel=$('gIn'),v=sel.value||S.gtr.dev;sel.innerHTML='<option value="">Entrada padrão</option>'+ds.map(d=>`<option value="${esc(d.deviceId)}">${esc(d.label||'Entrada de áudio')}</option>`).join('');sel.value=ds.some(d=>d.deviceId===v)?v:''}catch(e){}}
 const STR=[[40,'Mi (6ª)'],[45,'Lá'],[50,'Ré'],[55,'Sol'],[59,'Si'],[64,'Mi (1ª)']];
 let gLast=null,gCand=null,gCnt=0,gAvg=0;
 function gTick(){
   const b=GT.buf;GT.an.getFloatTimeDomainData(b);
-  let r=0;for(let i=0;i<b.length;i++)r+=b[i]*b[i];r=Math.sqrt(r/b.length);$('gLvl').style.width=Math.min(100,r*400)+'%';
+  let r=0;for(let i=0;i<b.length;i++)r+=b[i]*b[i];r=Math.sqrt(r/b.length);const K=gK();$('gLvl').style.width=Math.min(100,r*400*K.boost)+'%';
   const h=new Float32Array(b.length/2);for(let i=0;i<h.length;i++)h[i]=(b[2*i]+b[2*i+1])/2;
   const sr=ac().sampleRate/2,[f]=acorr(h,sr);
-  const onset=r>gAvg*1.8&&r>.02;gAvg=gAvg*.85+r*.15;
-  if(f<60||f>1400||r<.008){$('tunBox').classList.remove('ok');if(r<.006){gLast=null;if(GT.sv){GT.sv.stop();GT.sv=null}}return}
+  const onset=r>gAvg*1.8&&r>K.on;gAvg=gAvg*.85+r*.15;
+  if(f<60||f>1400||r<K.min){$('tunBox').classList.remove('ok');if(r<K.min*.75){gLast=null;if(GT.sv){GT.sv.stop();GT.sv=null}}return}
   const mf=69+12*Math.log2(f/440),m=Math.round(mf),ct=Math.round((mf-m)*100);
   $('tNote').textContent=nm(m)+(Math.floor(m/12)-1);$('tNeedle').style.left=`calc(50% - 3px + ${Math.max(-50,Math.min(50,ct))}%)`;
   $('tInfo').textContent=Math.abs(ct)<=5?'Afinado':ct<0?'Baixo: aperte a tarraxa (suba)':'Alto: afrouxe a tarraxa (desça)';$('tunBox').classList.toggle('ok',Math.abs(ct)<=5);
@@ -2392,17 +2421,37 @@ function gTick(){
 const TPL=[];for(let r=0;r<12;r++){TPL.push([CIF[r],[r,(r+4)%12,(r+7)%12]]);TPL.push([CIF[r]+'m',[r,(r+3)%12,(r+7)%12]])}
 let gPrev=null,gStable=0,gShown=null;
 function gChroma(){
-  if(!S.gtr.pad)return;const c=ac(),an=GT.ch,d=GT.fbuf;an.getFloatFrequencyData(d);
+  if(!S.gtr.pad&&!S.gtr.synCh)return;const c=ac(),an=GT.ch,d=GT.fbuf;an.getFloatFrequencyData(d);
   const bw=c.sampleRate/an.fftSize,ch=new Float32Array(12);let tot=0;
   for(let i=Math.ceil(75/bw);i<Math.min(d.length,1400/bw);i++){const mag=Math.pow(10,d[i]/20);if(mag<1e-5)continue;const pc=((Math.round(12*Math.log2(i*bw/440))+69)%12+12)%12;ch[pc]+=mag*mag;tot+=mag*mag}
-  if(tot<1e-6){gStable=0;return}
+  if(tot<1e-6*gK().ch){gStable=0;return}
   let nrm=0;for(let i=0;i<12;i++){ch[i]=Math.sqrt(ch[i]);nrm+=ch[i]*ch[i]}nrm=Math.sqrt(nrm);
   let best=null,bs=0,second=0;for(const[name,pcs]of TPL){let sc=0;pcs.forEach(p=>sc+=ch[p]);sc/=nrm*Math.sqrt(3);if(sc>bs){second=bs;bs=sc;best=name}else if(sc>second)second=sc}
   if(bs<.72||bs-second<.03){gStable=0;return}
   if(best===gPrev)gStable++;else{gPrev=best;gStable=1}
   if(gStable===2&&best!==gShown){gShown=best;$('gCh').textContent=best;fretChord(best);$('nowCh').textContent=best;const cc=parseChord(best);
-    if(pad.on){pad.ch=cc;pad.fromPlay=true;padRefresh()}cifraFollow(cc)}
+    if(S.gtr.pad){if(pad.on){pad.ch=cc;pad.fromPlay=true;padRefresh()}cifraFollow(cc)}if(S.gtr.synCh)gChPlay(cc)}
 }
+/* violão comum pelo microfone */
+function gK(){const s_=S.gtr.sens==null?.45:S.gtr.sens,k=Math.pow(10,(.45-s_)*1.6);return{min:.008*k,on:.02*k,ch:k*k,boost:1/Math.max(.15,k)}}
+let gChV=[];function gChStop(){gChV.forEach(v=>{try{v.stop(.8)}catch(e){}});gChV=[]}
+function gChPlay(cc){gChStop();if(!cc)return;const id=S.gtr.synI,ns=[lhNote(cc),...rhNotes(cc)];ns.forEach(m=>{const v=sampleVoice(id,m,.7,.8)||voice(id,m,.7,.8);if(v)gChV.push(v)});showNotes(ns)}
+function gModeUI(){const g=S.gtr,mic=g.mode==='mic';[...$('gMode').children].forEach(b=>b.classList.toggle('sel',b.dataset.v===(g.mode||'cabo')));
+  $('gModeD').innerHTML=mic?'Deixe o notebook perto do violão (uns 30 cm da boca do violão) e use <b>fone de ouvido</b>: pela caixa, o microfone escuta o próprio som e confunde o app. Toque notas limpas e deixe os acordes soarem.':'Ligue o cabo do violão/guitarra na interface USB (ex.: Guitar Link) e escolha ela em "Entrada de áudio".'}
+$('gMode').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;const g=S.gtr;g.mode=b.dataset.v;
+  if(g.mode==='mic'){$('gMon').checked=false;g.synOnly=true;$('gSynOnly').checked=true;g.sens=Math.max(g.sens||0,.7);$('gSens').value=g.sens;
+    const o=[...$('gIn').options].find(o=>/microfone|microphone|mic|realtek|array|interno|internal/i.test(o.textContent)&&!/usb audio/i.test(o.textContent));if(o){$('gIn').value=o.value;g.dev=o.value}else{$('gIn').value='';g.dev=''}
+    toast('Modo microfone: use fone de ouvido para não microfonar')}
+  else{const o=[...$('gIn').options].find(o=>/usb audio|guitar|interface|line/i.test(o.textContent));if(o){$('gIn').value=o.value;g.dev=o.value}$('gMon').checked=true;g.sens=.45;$('gSens').value=g.sens}
+  save();gModeUI();gApply();if(GT.on){gStop();gStart()}};
+/* violão cabe na tela */
+function vFit(){const on=cur.view==='violao';document.documentElement.classList.toggle('vfit',on);if(!on)return;requestAnimationFrame(()=>{if(cur.view!=='violao')return;
+  const w=$('violao').querySelector('.vwrap');scrollTo(0,0);const top=w.getBoundingClientRect().top,dk=$('dock'),dh=dk&&!dk.classList.contains('hid')?dk.getBoundingClientRect().height:0;
+  const bn=$('bnav'),bh=bn&&getComputedStyle(bn).display!=='none'?bn.getBoundingClientRect().height:0;
+  $('violao').style.setProperty('--vH',Math.max(260,Math.floor((window.visualViewport?visualViewport.height:innerHeight)-top-dh-bh-6))+'px')})}
+$('vTabs').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;[...$('vTabs').children].forEach(x=>x.classList.toggle('sel',x===b));document.querySelectorAll('#violao .vcard').forEach(c=>c.classList.toggle('on',c.id===b.dataset.v))};
+addEventListener('resize',()=>{clearTimeout(vFit.t);vFit.t=setTimeout(vFit,60)});
+if(window.ResizeObserver)new ResizeObserver(()=>{clearTimeout(vFit.t);vFit.t=setTimeout(vFit,40)}).observe($('dock'));
 let gDemoT=[];
 async function gDemo(){
   const b=$('gDemo');if(gDemoT.length){gDemoT.forEach(clearTimeout);gDemoT=[];b.textContent='Ouvir exemplo (sem violão)';return}
@@ -2420,7 +2469,10 @@ function gInit(){
   window.gSliders=()=>sl.forEach(([id,k])=>$(id).value=g[k]);gSliders();
   sl.forEach(([id,k])=>$(id).oninput=e=>{g[k]=+e.target.value;save();gApply()});
   $('gSynI').innerHTML=INST.filter(i=>i.k==='s'||['piano','rhodes','vibrafone','harpa'].includes(i.id)).map(i=>`<option value="${i.id}">${esc(i.n)}</option>`).join('');$('gSynI').value=g.synI;
-  $('gSyn').checked=g.syn;$('gSynOnly').checked=g.synOnly;$('gPad').checked=g.pad;
+  $('gSyn').checked=g.syn;$('gSynOnly').checked=g.synOnly;$('gPad').checked=g.pad;$('gSynCh').checked=!!g.synCh;
+  $('gSynCh').onchange=e=>{g.synCh=e.target.checked;save();if(g.synCh)loadInst(g.synI);else gChStop()};
+  if(g.sens==null)g.sens=g.mode==='mic'?.7:.45;$('gSens').value=g.sens;$('gSens').oninput=e=>{g.sens=+e.target.value;save()};
+  gModeUI();
   $('gSyn').onchange=e=>{g.syn=e.target.checked;save();gApply();if(g.syn){loadInst(g.synI)}};
   $('gSynI').onchange=e=>{g.synI=e.target.value;save();loadInst(g.synI)};
   $('gSynOnly').onchange=e=>{g.synOnly=e.target.checked;save();gApply()};
@@ -3567,7 +3619,7 @@ function tab(t){
   cur.playing=false;if(t!=='play'){cur.mode='home';setHint()}cur.view=t;mark([],'show');
   if(t==='aulas')renderAulas();if(t==='escalas'){show(t);renderScale();return}if(t==='acordes'){show(t);renderAc();return}
   if(t==='cifras'){renderList();cfPane(song&&!$('cfView').classList.contains('hid')?'cfView':'cfList')}
-  if(t==='pads')padInit();if(t==='sons')renderSons();if(t==='violao')gInit();if(t==='bateria')drInit();if(t==='lider')liderLoad();if(t==='rack')renderRack();if(t==='mesa')renderMesa();if(t==='aovivo')renderLive();try{teamUI()}catch(e){}try{mxFit()}catch(e){}if(t==='aulas')renderTreino();if(t==='acordes')qaUpd([...down],null);if(t==='tutoriais')renderTut();
+  if(t==='pads')padInit();if(t==='sons')renderSons();if(t==='violao')gInit();if(t==='bateria')drInit();if(t==='lider')liderLoad();if(t==='rack')renderRack();if(t==='mesa')renderMesa();if(t==='aovivo')renderLive();try{teamUI()}catch(e){}try{mxFit()}catch(e){}try{vFit()}catch(e){}if(t==='aulas')renderTreino();if(t==='acordes')qaUpd([...down],null);if(t==='tutoriais')renderTut();
   show(t);if(t!=='aulas')centerKb(60);
 }
 const ensureProfile=()=>{if(!S.profile||!S.profile.dev){S.profile={why:'fun',exp:'some',dev:'pc',...(S.profile||{})};save()}};
